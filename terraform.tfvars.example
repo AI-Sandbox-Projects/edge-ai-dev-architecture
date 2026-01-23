@@ -1,0 +1,20 @@
+# AWS Configuration
+aws_region = "us-east-1"
+
+# Project Configuration
+project_name = "k8s-cluster"
+environment  = "dev"
+
+# Instance Configuration
+instance_type = "t3.medium"
+worker_count  = 2
+volume_size   = 20
+
+# SSH Key Configuration
+# Option 1: Use existing key pair
+create_key_pair  = false
+existing_key_name = "your-existing-key-name"
+
+# Option 2: Create new key pair (set create_key_pair = true and provide public key)
+# create_key_pair = true
+# ssh_public_key  = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC..."

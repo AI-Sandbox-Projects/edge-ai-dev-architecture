@@ -1,0 +1,6 @@
+apiVersion: v2
+name: hello-world2
+description: A Helm chart for Hello World2 application
+type: application
+version: 0.1.0
+appVersion: "2.0"
