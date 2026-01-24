@@ -150,3 +150,7 @@ logs/
 *.temp
 tmp/
 temp/
+
+# Application directories to ignore
+hello-app/
+hello-app/**
