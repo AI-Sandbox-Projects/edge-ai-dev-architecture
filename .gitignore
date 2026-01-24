@@ -156,3 +156,7 @@ hello-app/
 hello-app/**
 hello-world2/
 hello-world2/**
+
+# Application scripts to ignore
+scripts/*hello-app*
+scripts/*hello-world2*
