@@ -154,3 +154,5 @@ temp/
 # Application directories to ignore
 hello-app/
 hello-app/**
+hello-world2/
+hello-world2/**
