@@ -1,0 +1,28 @@
+# Design & architecture by Dang Hoang, AI Engineer
+
+
+replicaCount: 2
+
+image:
+  repository: aiengineeringlab/edge-ai-dev
+  pullPolicy: Always
+  tag: "4ca95a7df5c8"
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8080
+  nodePort: 30088
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+env:
+  PORT: "8080"
+  NAMESPACE: "namespace-dev"
+  ENVIRONMENT: "development"

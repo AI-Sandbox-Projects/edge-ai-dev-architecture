@@ -1,4 +1,5 @@
 #!/bin/bash
+# Design & architecture by Dang Hoang, AI Engineer
 # List all AWS resources for this Kubernetes project
 
 REGION="ca-central-1"

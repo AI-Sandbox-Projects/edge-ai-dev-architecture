@@ -1,3 +1,6 @@
+# Design & architecture by Dang Hoang, AI Engineer
+
+
 variable "aws_region" {
   description = "AWS region to deploy resources"
   type        = string

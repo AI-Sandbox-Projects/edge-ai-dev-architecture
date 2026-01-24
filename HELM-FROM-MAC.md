@@ -109,3 +109,7 @@ lsof -ti:6443 | xargs kill -9
 ### Certificate errors
 - Make sure you're using `127.0.0.1:6443` in kubeconfig (not the public IP)
 - Verify port forwarding is active: `lsof -i :6443`
+
+---
+
+*Design & architecture by Dang Hoang, AI Engineer*

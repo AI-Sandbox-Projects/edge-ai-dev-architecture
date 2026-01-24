@@ -1,4 +1,5 @@
 #!/bin/bash
+# Design & architecture by Dang Hoang, AI Engineer
 
 # Script to set up kubectl on Mac to connect to AWS K8s cluster
 

@@ -211,3 +211,7 @@ For production use, consider:
 ## License
 
 This project is provided as-is for educational and development purposes.
+
+---
+
+*Design & architecture by Dang Hoang, AI Engineer*

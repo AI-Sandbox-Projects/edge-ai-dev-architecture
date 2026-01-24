@@ -1,3 +1,6 @@
+# Design & architecture by Dang Hoang, AI Engineer
+
+
 output "master_node_public_ip" {
   description = "Public IP address of the Kubernetes master node"
   value       = aws_instance.k8s_master.public_ip

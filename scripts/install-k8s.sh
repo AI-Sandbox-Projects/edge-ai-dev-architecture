@@ -1,4 +1,5 @@
 #!/bin/bash
+# Design & architecture by Dang Hoang, AI Engineer
 set -e
 
 # Variables from Terraform

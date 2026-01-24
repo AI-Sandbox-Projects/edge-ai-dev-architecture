@@ -170,6 +170,101 @@ Step 5: Verifying image on Docker Hub...
 ✅ Build and Push Complete!
 ```
 
+### build-and-push-edge-ai-dev.sh
+
+Builds the edge-ai-dev Docker image and pushes it to Docker Hub.
+
+**Usage:**
+```bash
+./scripts/build-and-push-edge-ai-dev.sh
+```
+
+**What it does:**
+1. Checks if Docker is running
+2. Checks if already logged in to Docker Hub (skips login if authenticated)
+3. Builds the edge-ai-dev Docker image for linux/amd64 platform
+4. Gets the image ID and tags the image with it
+5. Pushes both `latest` and image ID tags to Docker Hub
+6. Provides verification URL
+
+**Requirements:**
+- Docker Desktop running
+- Docker Hub account (aiengineeringlab)
+- Network connectivity
+
+### deploy-edge-ai-dev.sh
+
+Deploys edge-ai-dev to Kubernetes using Helm, automatically using the image ID tag from Docker Hub.
+
+**Usage:**
+```bash
+# Dry-run (default - see what would be done without deploying)
+./scripts/deploy-edge-ai-dev.sh
+
+# Actually deploy to Kubernetes
+./scripts/deploy-edge-ai-dev.sh --deploy
+
+# Explicit dry-run (same as default)
+./scripts/deploy-edge-ai-dev.sh --dry-run
+
+# Show help
+./scripts/deploy-edge-ai-dev.sh --help
+```
+
+**Note**: The script defaults to **dry-run mode** for safety. You must use the `--deploy` flag to actually deploy.
+
+**What it does:**
+1. Gets image ID from local Docker image or prompts user
+2. Backs up current values.yaml
+3. Updates values.yaml with the image ID tag
+4. Checks if Helm release exists (install vs upgrade)
+5. Creates namespace if it doesn't exist
+6. Runs `helm install` or `helm upgrade` accordingly
+7. Verifies deployment and shows status
+
+**Requirements:**
+- kubectl configured and accessible
+- Helm installed
+- KUBECONFIG set (or ~/.kube/config-aws-k8s available)
+- Image must exist on Docker Hub (aiengineeringlab/edge-ai-dev)
+
+### build-and-run-edge-ai-dev-local.sh
+
+Builds and runs the edge-ai-dev Docker image locally for testing.
+
+**Usage:**
+```bash
+# Build and run locally
+./scripts/build-and-run-edge-ai-dev-local.sh
+
+# Stop the running container
+./scripts/build-and-run-edge-ai-dev-local.sh --stop
+
+# Stop and remove the container
+./scripts/build-and-run-edge-ai-dev-local.sh --remove
+
+# Show help
+./scripts/build-and-run-edge-ai-dev-local.sh --help
+```
+
+**What it does:**
+1. Checks if Docker is running
+2. Stops and removes existing container if present
+3. Builds the edge-ai-dev Docker image locally
+4. Runs the container with port mapping (8080:8080)
+5. Tests all endpoints (/, /health, /info, /classify)
+6. Provides access URLs and useful commands
+
+**Requirements:**
+- Docker Desktop running
+- Port 8080 available on localhost
+
+**Access URLs:**
+- Root: http://localhost:8080/
+- Health: http://localhost:8080/health
+- Info: http://localhost:8080/info
+- Classify: http://localhost:8080/classify
+
 ## Other Scripts
 
 - `list-aws-resources.sh` - Lists all AWS resources for the project
@@ -182,3 +277,7 @@ Step 5: Verifying image on Docker Hub...
 - All scripts are executable and can be run directly
 - Scripts use relative paths from the project root
 - Check individual script headers for specific requirements
+
+---
+
+*Design & architecture by Dang Hoang, AI Engineer*

@@ -1,3 +1,6 @@
+# Design & architecture by Dang Hoang, AI Engineer
+
+
 terraform {
   required_version = ">= 1.0"
   

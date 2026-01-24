@@ -177,3 +177,7 @@ If secrets are accidentally committed:
 
 **Last Updated**: January 2026
 **Maintained by**: AI Engineering Lab
+
+---
+
+*Design & architecture by Dang Hoang, AI Engineer*

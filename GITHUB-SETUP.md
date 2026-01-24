@@ -183,3 +183,7 @@ After creation, your repository will be at:
 ---
 
 **Note**: This repository contains infrastructure code. Always review changes before merging to main branch.
+
+---
+
+*Design & architecture by Dang Hoang, AI Engineer*

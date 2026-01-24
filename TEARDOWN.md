@@ -433,3 +433,7 @@ If you encounter issues:
 ---
 
 **Remember**: Always verify that all resources are deleted to avoid unexpected AWS charges!
+
+---
+
+*Design & architecture by Dang Hoang, AI Engineer*

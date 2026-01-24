@@ -1,0 +1,9 @@
+# Design & architecture by Dang Hoang, AI Engineer
+
+
+apiVersion: v2
+name: edge-ai-dev
+description: A Helm chart for Edge AI Development application
+type: application
+version: 0.1.0
+appVersion: "1.0"

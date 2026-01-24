@@ -510,3 +510,7 @@ sudo journalctl -u containerd -n 100
 ## License
 
 This guide is provided as-is for educational and reference purposes.
+
+---
+
+*Design & architecture by Dang Hoang, AI Engineer*

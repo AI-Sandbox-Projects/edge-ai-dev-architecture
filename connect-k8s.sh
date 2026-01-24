@@ -1,4 +1,5 @@
 #!/bin/bash
+# Design & architecture by Dang Hoang, AI Engineer
 
 # Script to connect to AWS K8s cluster via SSH port forwarding
 

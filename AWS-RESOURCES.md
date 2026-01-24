@@ -214,3 +214,7 @@ echo "Instances:" && aws ec2 describe-instances --region ca-central-1 --filters 
 echo "Security Groups:" && aws ec2 describe-security-groups --region ca-central-1 --filters "Name=group-name,Values=*k8s*" --query 'SecurityGroups[*].GroupId' --output text | wc -w && \
 echo "Load Balancers:" && aws elbv2 describe-load-balancers --region ca-central-1 --query 'LoadBalancers[*].LoadBalancerArn' --output text | wc -w
 ```
+
+---
+
+*Design & architecture by Dang Hoang, AI Engineer*
