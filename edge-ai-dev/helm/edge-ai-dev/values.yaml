@@ -1,12 +1,12 @@
 # Design & architecture by Dang Hoang, AI Engineer
 
 
-replicaCount: 2
+replicaCount: 4
 
 image:
   repository: aiengineeringlab/edge-ai-dev
   pullPolicy: Always
-  tag: "4ca95a7df5c8"
+  tag: "19821caf4655"
 
 service:
   type: NodePort

@@ -115,6 +115,10 @@ After `terraform apply`, you'll see:
 - SSH commands
 - Kubeconfig copy command
 
+## Connecting from another developer machine
+
+If you're on a **different machine** (new laptop, teammate, CI) and need to use `kubectl` or Helm against this cluster, see **[CONNECT-FROM-ANOTHER-MACHINE.md](CONNECT-FROM-ANOTHER-MACHINE.md)**. It covers prerequisites, SSH tunnel setup, kubeconfig, and both script-based and manual steps.
+
 ## Cleanup
 
 To destroy all resources:

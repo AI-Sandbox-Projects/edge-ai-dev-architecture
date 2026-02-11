@@ -1,1 +1,0 @@
-create terraform script to launch and install k8s on AWS EC2 medium instance with Linux Ubuntu. Using namespace for default for now. 

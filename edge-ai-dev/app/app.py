@@ -10,7 +10,7 @@ app = Flask(__name__)
 def hello():
     hostname = socket.gethostname()
     namespace = os.environ.get('NAMESPACE', 'default')
-    return f'Edge AI Development - Running on pod: {hostname} in namespace: {namespace}\n'
+    return f'Edge AI Development---Running on pod: {hostname} in namespace: {namespace}\n'
 
 @app.route('/health')
 def health():
@@ -24,7 +24,8 @@ def info():
         'hostname': socket.gethostname(),
         'namespace': os.environ.get('NAMESPACE', 'default'),
         'environment': os.environ.get('ENVIRONMENT', 'development'),
-        'deployment': 'edge-ai-dev'
+        'deployment': 'edge-ai-dev',
+        'created_by': 'Dang Hoang, AI Engineer'
     }, 200
 
 @app.route('/classify')
