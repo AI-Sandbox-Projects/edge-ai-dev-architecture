@@ -159,3 +159,6 @@ Unusual-Login-Detection/
 edge-ai-dev/
 edge-ai-dev-ml/
 
+*.md
+!README.md
+

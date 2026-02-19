@@ -32,7 +32,7 @@ This Terraform project provisions a Kubernetes cluster on AWS EC2 instances runn
 
    Edit `terraform.tfvars` with your values:
    ```hcl
-   aws_region      = "us-east-1"
+   aws_region      = "canada-central-1"
    project_name    = "my-k8s-cluster"
    existing_key_name = "your-aws-key-name"
    worker_count    = 2
@@ -215,14 +215,6 @@ For production use, consider:
 - Setting up VPC peering or VPN for secure access
 - Installing AWS Cloud Controller Manager for LoadBalancer support
 - Implementing network policies in Kubernetes
-
-## Contributing
-
-Use **ai-engineering-lab** as the commit author when pushing to this repo. See [CONTRIBUTING.md](CONTRIBUTING.md) for Git configuration.
-
-## License
-
-This project is provided as-is for educational and development purposes.
 
 ---
 
