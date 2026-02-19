@@ -40,8 +40,8 @@ export KUBECONFIG=~/.kube/config-aws-k8s
 kubectl get nodes
 
 # Now you can use Helm!
-cd hello-world2/helm/hello-world2
-helm install hello-world2 . --namespace namespace-dev -f values.yaml
+cd edge-ai-dev/helm/edge-ai-dev
+helm install edge-ai-dev . --namespace namespace-dev -f values.yaml
 ```
 
 ## Quick Commands
@@ -51,12 +51,12 @@ helm install hello-world2 . --namespace namespace-dev -f values.yaml
 kubectl get nodes
 kubectl get pods --all-namespaces
 
-# Deploy Hello World2
-cd hello-world2/helm/hello-world2
-helm install hello-world2 . --namespace namespace-dev -f values.yaml
+# Deploy Edge AI Dev
+cd edge-ai-dev/helm/edge-ai-dev
+helm install edge-ai-dev . --namespace namespace-dev -f values.yaml
 
 # Upgrade deployment
-helm upgrade hello-world2 . --namespace namespace-dev -f values.yaml
+helm upgrade edge-ai-dev . --namespace namespace-dev -f values.yaml
 
 # List Helm releases
 helm list -n namespace-dev
@@ -65,7 +65,7 @@ helm list -n namespace-dev
 kubectl get pods -n namespace-dev
 
 # View logs
-kubectl logs -n namespace-dev -l app.kubernetes.io/name=hello-world2
+kubectl logs -n namespace-dev -l app.kubernetes.io/name=edge-ai-dev
 ```
 
 ## Alternative: Add to Shell Profile

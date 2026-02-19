@@ -1,0 +1,21 @@
+# ArgoCD server Service (fallback when server-side apply skips it)
+# Apply with: kubectl apply -f scripts/argocd-server-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: argocd-server
+  namespace: argocd
+  labels:
+    app.kubernetes.io/component: server
+    app.kubernetes.io/name: argocd-server
+    app.kubernetes.io/part-of: argocd
+spec:
+  type: NodePort
+  ports:
+    - name: https
+      port: 443
+      protocol: TCP
+      targetPort: 8080
+      nodePort: 30080
+  selector:
+    app.kubernetes.io/name: argocd-server

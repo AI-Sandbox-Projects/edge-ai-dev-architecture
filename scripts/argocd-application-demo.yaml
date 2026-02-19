@@ -1,0 +1,32 @@
+# ArgoCD Application: Demo app (https://github.com/ai-engineering-lab/Demo)
+# Option A: Source = Demo repo (add deploy/ to that repo first, then apply this).
+# Option B: Source = this repo path demo-deploy (works without changing Demo repo).
+# This file uses Option A (Demo repo). For Option B use argocd-application-demo-from-this-repo.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ai-engineering-lab/Demo.git
+    targetRevision: main
+    path: deploy
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

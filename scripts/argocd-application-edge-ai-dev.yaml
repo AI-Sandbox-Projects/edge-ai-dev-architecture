@@ -1,0 +1,34 @@
+# ArgoCD Application: Edge AI Development (Helm from Git)
+# Apply with: kubectl apply -f scripts/argocd-application-edge-ai-dev.yaml
+# Prereqs: KUBECONFIG set, ArgoCD installed, repo pushed to GitHub.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: edge-ai-dev
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ai-engineering-lab/edge-ai-dev-architecture.git
+    targetRevision: main
+    path: edge-ai-dev/helm/edge-ai-dev
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: namespace-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

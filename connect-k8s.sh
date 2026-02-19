@@ -2,8 +2,15 @@
 # Design & architecture by Dang Hoang, AI Engineer
 # Script to connect to AWS K8s cluster via SSH port forwarding
 
-MASTER_IP=$(terraform output -raw master_node_public_ip 2>/dev/null || echo "3.97.91.48")
-SSH_KEY="$HOME/.ssh/k8s-cluster-key"
+MASTER_IP=$(terraform output -raw master_node_public_ip 2>/dev/null || echo "35.183.208.187")
+# Prefer .pem (AWS convention); fallback to no extension
+if [ -f "$HOME/.ssh/k8s-cluster-key.pem" ]; then
+    SSH_KEY="$HOME/.ssh/k8s-cluster-key.pem"
+elif [ -f "$HOME/.ssh/k8s-cluster-key" ]; then
+    SSH_KEY="$HOME/.ssh/k8s-cluster-key"
+else
+    SSH_KEY="$HOME/.ssh/k8s-cluster-key"
+fi
 KUBECONFIG_PATH="$HOME/.kube/config-aws-k8s"
 
 echo "🔗 Setting up connection to AWS Kubernetes cluster..."
@@ -12,7 +19,7 @@ echo ""
 
 # Check if SSH key exists
 if [ ! -f "$SSH_KEY" ]; then
-    echo "❌ SSH key not found at: $SSH_KEY"
+    echo "❌ SSH key not found. Put your private key at: $HOME/.ssh/k8s-cluster-key.pem (or $HOME/.ssh/k8s-cluster-key)"
     exit 1
 fi
 
@@ -29,9 +36,9 @@ if [ ! -f "$KUBECONFIG_PATH" ] || [ "$REFRESH_KUBECONFIG" = true ]; then
     fi
     mkdir -p ~/.kube
     scp -i "$SSH_KEY" -o StrictHostKeyChecking=no ubuntu@$MASTER_IP:~/.kube/config "$KUBECONFIG_PATH" 2>/dev/null
-    
     if [ ! -f "$KUBECONFIG_PATH" ]; then
         echo "❌ Failed to copy kubeconfig. Ensure Kubernetes is ready on the master and SSH works."
+        echo "   If you see 'Unauthorized' with kubectl, run: $0 --refresh"
         exit 1
     fi
     

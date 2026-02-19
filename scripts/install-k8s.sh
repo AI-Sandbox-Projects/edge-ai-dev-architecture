@@ -58,14 +58,22 @@ if [ "$NODE_TYPE" = "master" ]; then
     echo "Initializing Kubernetes master node..."
     sudo kubeadm init --pod-network-cidr=10.244.0.0/16 --ignore-preflight-errors=Swap
     
-    # Configure kubectl for ubuntu user
+    # Configure kubectl for current user and for ubuntu (cloud-init runs as root, $HOME=/root)
     mkdir -p $HOME/.kube
     sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
     sudo chown $(id -u):$(id -g) $HOME/.kube/config
+    if [ -d /home/ubuntu ] && [ "$(id -u)" -eq 0 ]; then
+        mkdir -p /home/ubuntu/.kube
+        cp -i /etc/kubernetes/admin.conf /home/ubuntu/.kube/config
+        chown ubuntu:ubuntu /home/ubuntu/.kube/config
+    fi
     
     # Install Flannel CNI
     kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
-    
+
+    # Allow workloads on master (single-node cluster)
+    kubectl taint nodes --all node-role.kubernetes.io/control-plane- 2>/dev/null || true
+
     # Generate join command and save it
     kubeadm token create --print-join-command > /tmp/join-command.sh
     chmod +x /tmp/join-command.sh

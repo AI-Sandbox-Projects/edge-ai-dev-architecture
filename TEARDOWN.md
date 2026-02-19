@@ -42,11 +42,10 @@ helm list --all-namespaces
 ### 1.2 Delete Helm Releases
 
 ```bash
-# Delete hello-world2
-helm uninstall hello-world2 --namespace namespace-dev
-
-# Delete hello-app
-helm uninstall hello-app --namespace namespace-dev
+# Delete project Helm releases (edge-ai-dev, unusual-login-detection, etc.)
+helm uninstall edge-ai-dev --namespace namespace-dev 2>/dev/null || true
+helm uninstall unusual-login-detection --namespace namespace-dev 2>/dev/null || true
+helm uninstall demo --namespace demo 2>/dev/null || true
 
 # Verify all releases are deleted
 helm list --all-namespaces
@@ -374,8 +373,9 @@ echo "Starting teardown process..."
 # Step 1: Delete Helm releases
 echo "Deleting Helm releases..."
 export KUBECONFIG=~/.kube/config-aws-k8s
-helm uninstall hello-world2 --namespace $NAMESPACE 2>/dev/null || true
-helm uninstall hello-app --namespace $NAMESPACE 2>/dev/null || true
+helm uninstall edge-ai-dev --namespace $NAMESPACE 2>/dev/null || true
+helm uninstall unusual-login-detection --namespace $NAMESPACE 2>/dev/null || true
+helm uninstall demo --namespace demo 2>/dev/null || true
 
 # Step 2: Wait for LoadBalancer deletion
 echo "Waiting for LoadBalancer deletion (2 minutes)..."
@@ -414,9 +414,11 @@ echo "Teardown complete!"
 ```bash
 # Quick teardown commands
 export KUBECONFIG=~/.kube/config-aws-k8s
-helm uninstall hello-world2 --namespace namespace-dev
-helm uninstall hello-app --namespace namespace-dev
-kubectl delete namespace namespace-dev
+helm uninstall edge-ai-dev --namespace namespace-dev 2>/dev/null || true
+helm uninstall unusual-login-detection --namespace namespace-dev 2>/dev/null || true
+helm uninstall demo --namespace demo 2>/dev/null || true
+kubectl delete namespace namespace-dev 2>/dev/null || true
+kubectl delete namespace demo 2>/dev/null || true
 cd /Users/admin/project-ai/project-zero/k8s-terraform
 terraform destroy
 ```
