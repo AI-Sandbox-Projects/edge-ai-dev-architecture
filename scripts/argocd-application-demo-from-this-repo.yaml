@@ -1,0 +1,30 @@
+# ArgoCD Application: Demo app (manifests from this repo - works immediately)
+# Uses edge-ai-dev-architecture repo path demo-deploy. Image: aiengineeringlab/demo:latest
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ai-engineering-lab/edge-ai-dev-architecture.git
+    targetRevision: main
+    path: demo-deploy
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

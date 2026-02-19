@@ -20,9 +20,9 @@ variable "environment" {
 }
 
 variable "instance_type" {
-  description = "EC2 instance type"
+  description = "EC2 instance type (t3.xlarge recommended for 1 master + ArgoCD + apps)"
   type        = string
-  default     = "t3.medium"
+  default     = "t3.xlarge"
 }
 
 variable "worker_count" {
@@ -50,8 +50,14 @@ variable "existing_key_name" {
 }
 
 variable "ssh_public_key" {
-  description = "SSH public key for key pair creation (if create_key_pair is true)"
+  description = "SSH public key for key pair creation (if create_key_pair is true and ssh_public_key_file is not set)"
   type        = string
   default     = ""
   sensitive   = true
+}
+
+variable "ssh_public_key_file" {
+  description = "Path to SSH public key file (relative to project root). Used when create_key_pair is true. Example: k8s-cluster-key.pub"
+  type        = string
+  default     = ""
 }

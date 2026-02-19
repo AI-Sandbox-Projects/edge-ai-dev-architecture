@@ -114,12 +114,16 @@ if [ -n "$LOCAL_IMAGE_ID" ]; then
     SHORT_IMAGE_ID=${LOCAL_IMAGE_ID:0:12}
     echo -e "${GREEN}✅ Found local image ID: $SHORT_IMAGE_ID${NC}"
     echo "Using local image ID for deployment"
+elif [ -n "${EDGE_AI_IMAGE_TAG:-}" ]; then
+    SHORT_IMAGE_ID="$EDGE_AI_IMAGE_TAG"
+    echo -e "${GREEN}✅ Using image tag from EDGE_AI_IMAGE_TAG: $SHORT_IMAGE_ID${NC}"
 else
     echo -e "${YELLOW}⚠️  Local image not found, checking Docker Hub...${NC}"
     
     # Prompt user for image ID or try to get from Docker Hub
     echo "Please provide the image ID tag to use:"
     echo "  (You can find this from: https://hub.docker.com/r/$IMAGE_NAME/tags)"
+    echo "  Or set EDGE_AI_IMAGE_TAG=latest (or your tag) for non-interactive deploy"
     echo -n "Enter image ID tag (or press Enter to use 'latest'): "
     read USER_IMAGE_ID
     

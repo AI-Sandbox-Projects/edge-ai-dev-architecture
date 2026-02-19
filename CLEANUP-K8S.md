@@ -27,18 +27,6 @@ kubectl get namespaces
 
 Helm is the cleanest way to remove applications that were deployed with Helm charts.
 
-#### Remove hello-app
-```bash
-export KUBECONFIG=~/.kube/config-aws-k8s
-helm uninstall hello-app -n namespace-dev
-```
-
-#### Remove hello-world2
-```bash
-export KUBECONFIG=~/.kube/config-aws-k8s
-helm uninstall hello-world2 -n namespace-dev
-```
-
 #### Remove edge-ai-dev
 ```bash
 export KUBECONFIG=~/.kube/config-aws-k8s
@@ -53,31 +41,6 @@ helm list -n namespace-dev
 ### Method 2: Using kubectl (Direct Resource Deletion)
 
 If Helm doesn't work or you want more control, use kubectl to delete resources directly.
-
-#### Remove hello-app
-```bash
-export KUBECONFIG=~/.kube/config-aws-k8s
-
-# Delete all resources by label
-kubectl delete all,configmap -n namespace-dev -l app.kubernetes.io/name=hello-app
-
-# Or delete individually:
-kubectl delete deployment hello-app -n namespace-dev
-kubectl delete service hello-app -n namespace-dev
-kubectl delete configmap hello-app-config -n namespace-dev 2>/dev/null || true
-```
-
-#### Remove hello-world2
-```bash
-export KUBECONFIG=~/.kube/config-aws-k8s
-
-# Delete all resources by label
-kubectl delete all -n namespace-dev -l app.kubernetes.io/name=hello-world2
-
-# Or delete individually:
-kubectl delete deployment hello-world2 -n namespace-dev
-kubectl delete service hello-world2 -n namespace-dev
-```
 
 #### Remove edge-ai-dev
 ```bash
@@ -99,9 +62,9 @@ To remove all applications from the `namespace-dev` namespace:
 export KUBECONFIG=~/.kube/config-aws-k8s
 
 # Remove all Helm releases
-helm uninstall hello-app -n namespace-dev
-helm uninstall hello-world2 -n namespace-dev
-helm uninstall edge-ai-dev -n namespace-dev
+helm uninstall edge-ai-dev -n namespace-dev 2>/dev/null || true
+helm uninstall unusual-login-detection -n namespace-dev 2>/dev/null || true
+helm uninstall demo -n demo 2>/dev/null || true
 
 # Or remove all resources (be careful!)
 kubectl delete all --all -n namespace-dev
@@ -134,14 +97,14 @@ helm list -n namespace-dev
 ```bash
 export KUBECONFIG=~/.kube/config-aws-k8s
 
-# Check hello-app
-kubectl get all,configmap -n namespace-dev -l app.kubernetes.io/name=hello-app
-
-# Check hello-world2
-kubectl get all -n namespace-dev -l app.kubernetes.io/name=hello-world2
-
 # Check edge-ai-dev
 kubectl get all -n namespace-dev -l app.kubernetes.io/name=edge-ai-dev
+
+# Check unusual-login-detection
+kubectl get all -n namespace-dev -l app.kubernetes.io/name=unusual-login-detection
+
+# Check demo (if in demo namespace)
+kubectl get all -n demo -l app.kubernetes.io/name=demo
 ```
 
 ### Verify Cleanup
@@ -151,9 +114,9 @@ After removal, verify nothing remains:
 export KUBECONFIG=~/.kube/config-aws-k8s
 
 # Should return "No resources found"
-kubectl get all -n namespace-dev -l app.kubernetes.io/name=hello-app
-kubectl get all -n namespace-dev -l app.kubernetes.io/name=hello-world2
 kubectl get all -n namespace-dev -l app.kubernetes.io/name=edge-ai-dev
+kubectl get all -n namespace-dev -l app.kubernetes.io/name=unusual-login-detection
+kubectl get all -n demo -l app.kubernetes.io/name=demo
 ```
 
 ## Complete Cleanup Script
@@ -174,9 +137,9 @@ echo ""
 
 # Remove Helm releases
 echo "Removing Helm releases..."
-helm uninstall hello-app -n $NAMESPACE 2>/dev/null && echo "✅ hello-app removed" || echo "⚠️  hello-app not found"
-helm uninstall hello-world2 -n $NAMESPACE 2>/dev/null && echo "✅ hello-world2 removed" || echo "⚠️  hello-world2 not found"
 helm uninstall edge-ai-dev -n $NAMESPACE 2>/dev/null && echo "✅ edge-ai-dev removed" || echo "⚠️  edge-ai-dev not found"
+helm uninstall unusual-login-detection -n $NAMESPACE 2>/dev/null && echo "✅ unusual-login-detection removed" || echo "⚠️  unusual-login-detection not found"
+helm uninstall demo -n demo 2>/dev/null && echo "✅ demo removed" || echo "⚠️  demo not found"
 
 echo ""
 echo "Verifying cleanup..."
@@ -229,11 +192,11 @@ If an application won't delete, check for finalizers:
 ```bash
 export KUBECONFIG=~/.kube/config-aws-k8s
 
-# Check deployment
-kubectl get deployment hello-app -n namespace-dev -o yaml | grep finalizers
+# Check deployment (replace <name> with deployment name)
+kubectl get deployment <name> -n namespace-dev -o yaml | grep finalizers
 
 # Force delete (if needed)
-kubectl delete deployment hello-app -n namespace-dev --force --grace-period=0
+kubectl delete deployment <name> -n namespace-dev --force --grace-period=0
 ```
 
 ### Pods Stuck in Terminating
@@ -257,11 +220,11 @@ If a service (especially LoadBalancer) won't delete:
 ```bash
 export KUBECONFIG=~/.kube/config-aws-k8s
 
-# Check service
-kubectl get svc hello-world2 -n namespace-dev
+# Check service (replace <name> with service name)
+kubectl get svc <name> -n namespace-dev
 
 # Delete with force
-kubectl delete svc hello-world2 -n namespace-dev --force --grace-period=0
+kubectl delete svc <name> -n namespace-dev --force --grace-period=0
 ```
 
 **Note**: LoadBalancer services may take a few minutes to fully delete as AWS needs to remove the load balancer.
@@ -282,14 +245,10 @@ After cleanup, verify:
 # Set KUBECONFIG
 export KUBECONFIG=~/.kube/config-aws-k8s
 
-# Remove hello-app
-helm uninstall hello-app -n namespace-dev
-
-# Remove hello-world2
-helm uninstall hello-world2 -n namespace-dev
-
-# Remove edge-ai-dev
-helm uninstall edge-ai-dev -n namespace-dev
+# Remove project Helm releases
+helm uninstall edge-ai-dev -n namespace-dev 2>/dev/null || true
+helm uninstall unusual-login-detection -n namespace-dev 2>/dev/null || true
+helm uninstall demo -n demo 2>/dev/null || true
 
 # List all resources
 kubectl get all -n namespace-dev
@@ -298,7 +257,7 @@ kubectl get all -n namespace-dev
 helm list -n namespace-dev
 
 # Verify cleanup
-kubectl get all -n namespace-dev -l app.kubernetes.io/name=hello-app
+kubectl get all -n namespace-dev
 ```
 
 ## Important Notes

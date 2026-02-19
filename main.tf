@@ -184,7 +184,7 @@ data "aws_ami" "ubuntu" {
 resource "aws_key_pair" "k8s_key" {
   count      = var.create_key_pair ? 1 : 0
   key_name   = "${var.project_name}-k8s-key"
-  public_key = var.ssh_public_key
+  public_key = var.ssh_public_key_file != "" ? file("${path.module}/${var.ssh_public_key_file}") : var.ssh_public_key
 }
 
 # Kubernetes Master Node

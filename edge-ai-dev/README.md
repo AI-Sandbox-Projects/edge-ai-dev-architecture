@@ -166,8 +166,8 @@ If you see platform mismatch errors:
 
 ## Related Projects
 
-- `hello-world2` - Similar application structure
-- `hello-app` - Basic hello application
+- `Unusual-Login-Detection` - Helm chart in same repo
+- `demo` - Demo app (see demo-deploy/)
 
 ## License
 

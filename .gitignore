@@ -1,3 +1,6 @@
+# macOS
+.DS_Store
+
 # Local .terraform directories
 **/.terraform/*
 
@@ -151,12 +154,8 @@ logs/
 tmp/
 temp/
 
-# Application directories to ignore
-hello-app/
-hello-app/**
-hello-world2/
-hello-world2/**
+# Project folders
+Unusual-Login-Detection/
+edge-ai-dev/
+edge-ai-dev-ml/
 
-# Application scripts to ignore
-scripts/*hello-app*
-scripts/*hello-world2*

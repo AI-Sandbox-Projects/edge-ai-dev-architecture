@@ -1,0 +1,8 @@
+# Copy this file into the Demo repo under deploy/
+# https://github.com/ai-engineering-lab/Demo
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+  labels:
+    app.kubernetes.io/name: demo

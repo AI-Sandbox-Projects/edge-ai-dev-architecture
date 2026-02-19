@@ -1,16 +1,36 @@
 #!/usr/bin/env python3
 # Design & architecture by Dang Hoang, AI Engineer
 from flask import Flask
+import html as html_module
 import os
 import socket
 
 app = Flask(__name__)
 
+# Dark theme: dark background, white fonts
+PAGE_STYLE = """
+<style>
+  * { box-sizing: border-box; }
+  body { background: #1a1a2e; color: #e6edf3; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 1.5rem 2rem; line-height: 1.6; }
+  a { color: #58a6ff; }
+  pre, .mono { font-family: ui-monospace, monospace; white-space: pre-wrap; word-break: break-word; }
+  h1 { color: #fff; font-size: 1.5rem; margin-top: 0; }
+  .muted { color: #8b949e; }
+</style>
+"""
+
 @app.route('/')
 def hello():
     hostname = socket.gethostname()
     namespace = os.environ.get('NAMESPACE', 'default')
-    return f'Edge AI Development---Running on pod: {hostname} in namespace: {namespace}\n'
+    html = (
+        "<!DOCTYPE html><html><head><meta charset='utf-8'>" + PAGE_STYLE + "</head><body>"
+        "<h1>Edge AI Development</h1>"
+        f"<p>Running on pod: <strong>{hostname}</strong> in namespace: <strong>{namespace}</strong></p>"
+        "<p class='muted'><a href='/info'>/info</a> · <a href='/classify'>/classify</a> · <a href='/health'>/health</a></p>"
+        "</body></html>"
+    )
+    return html
 
 @app.route('/health')
 def health():
@@ -138,9 +158,18 @@ def classify():
     hostname = socket.gethostname()
     namespace = os.environ.get('NAMESPACE', 'default')
     runtime_info = f"\n\nEdge AI Development - Running on pod: {hostname} in namespace: {namespace}\n"
-    
-    # Return documentation with runtime info as text response
-    return documentation + runtime_info, 200, {'Content-Type': 'text/plain; charset=utf-8'}
+
+    # Escape for HTML and wrap in dark-themed page
+    doc_escaped = html_module.escape(documentation + runtime_info)
+    html = (
+        "<!DOCTYPE html><html><head><meta charset='utf-8'>" + PAGE_STYLE + "</head><body>"
+        "<h1>Edge AI – Classify / Documentation</h1>"
+        f"<p class='muted'>Pod: {html_module.escape(hostname)} · Namespace: {html_module.escape(namespace)}</p>"
+        f"<pre class='mono'>{doc_escaped}</pre>"
+        "<p><a href='/'>← Back</a></p>"
+        "</body></html>"
+    )
+    return html, 200, {'Content-Type': 'text/html; charset=utf-8'}
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 8080))

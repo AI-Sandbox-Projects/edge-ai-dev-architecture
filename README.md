@@ -119,6 +119,10 @@ After `terraform apply`, you'll see:
 
 If you're on a **different machine** (new laptop, teammate, CI) and need to use `kubectl` or Helm against this cluster, see **[CONNECT-FROM-ANOTHER-MACHINE.md](CONNECT-FROM-ANOTHER-MACHINE.md)**. It covers prerequisites, SSH tunnel setup, kubeconfig, and both script-based and manual steps.
 
+## ArgoCD (GitOps)
+
+To install ArgoCD on this cluster, see **[README-ARGOCD.md](README-ARGOCD.md)**. Use `./scripts/install-argocd.sh` (with cluster access and tunnel running).
+
 ## Cleanup
 
 To destroy all resources:
@@ -176,7 +180,7 @@ If a LoadBalancer service shows `<pending>` status:
    ```
 
 3. **Install AWS Cloud Controller Manager** (for production):
-   - See `hello-world2/LOADBALANCER-SETUP.md` for detailed instructions
+   - See project docs for LoadBalancer/CCM setup
    - Requires IAM role configuration and cloud controller manager installation
 
 ## LoadBalancer Service Type Limitation
@@ -199,7 +203,7 @@ To use LoadBalancer service type, you need to:
 - For **development**: Use **NodePort** or **port forwarding** (kubectl port-forward)
 - For **production**: Install AWS Cloud Controller Manager first, then use LoadBalancer service type
 
-See `hello-world2/LOADBALANCER-SETUP.md` for detailed instructions on setting up LoadBalancer support.
+See project documentation for setting up LoadBalancer support (e.g. AWS Cloud Controller Manager).
 
 ## Security Considerations
 
@@ -211,6 +215,10 @@ For production use, consider:
 - Setting up VPC peering or VPN for secure access
 - Installing AWS Cloud Controller Manager for LoadBalancer support
 - Implementing network policies in Kubernetes
+
+## Contributing
+
+Use **ai-engineering-lab** as the commit author when pushing to this repo. See [CONTRIBUTING.md](CONTRIBUTING.md) for Git configuration.
 
 ## License
 
