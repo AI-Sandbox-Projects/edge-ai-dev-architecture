@@ -5,9 +5,9 @@ replicaCount: 1
 
 image:
   # Docker Hub: https://hub.docker.com/repository/docker/aiengineeringlab/ai-poc-container
-  repository: aiengineeringlab/ai-poc-container
+  repository: ghcr.io/ai-engineering-lab/ai-poc-container
   pullPolicy: Always
-  tag: "c27324800025"
+  tag: "cpu-b376d5b63d5f"
 
 service:
   type: NodePort
