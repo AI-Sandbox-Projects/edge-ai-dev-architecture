@@ -1,5 +1,5 @@
 # ArgoCD Application: AI PoC Container (SOC ML Hub - multi-PoC Streamlit)
-# Path is in main repo so GitHub URL works: .../tree/main/helm/ai-poc-container
+# Path is in main repo so GitHub URL works: .../tree/feature/g4dn-xlarge-instance/helm/ai-poc-container
 # Apply with: kubectl apply -f scripts/argocd-application-ai-poc-container.yaml
 # Or use: ./scripts/argocd-add-ai-poc-container.sh
 apiVersion: argoproj.io/v1alpha1
@@ -13,7 +13,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/ai-engineering-lab/edge-ai-dev-architecture.git
-    targetRevision: main
+    targetRevision: feature/g4dn-xlarge-instance
     path: helm/ai-poc-container
     helm:
       valueFiles:
