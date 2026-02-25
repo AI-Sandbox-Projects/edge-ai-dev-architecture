@@ -46,8 +46,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      - name: Fetch ai-poc-container submodule
+        run: |
+          SUBMODULE_COMMIT=$(git ls-tree HEAD ai-poc-container | awk '{print $3}')
+          if [ -z "$SUBMODULE_COMMIT" ]; then
+            echo "No submodule reference for ai-poc-container"
+            exit 1
+          fi
+          rm -rf ai-poc-container
+          git clone "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository_owner }}/ai-poc-container.git" ai-poc-container
+          cd ai-poc-container && git checkout "$SUBMODULE_COMMIT" && cd ..
+          echo "Checked out ai-poc-container at $SUBMODULE_COMMIT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
