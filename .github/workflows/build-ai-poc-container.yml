@@ -1,0 +1,152 @@
+# Build and push ai-poc-container (SOC ML Hub) CPU and/or GPU images to GitHub Container Registry (ghcr.io).
+# No Docker Hub secrets needed — uses GITHUB_TOKEN to push to ghcr.io.
+# Tag format: cpu-<IMAGE_ID> or gpu-<IMAGE_ID> (12-char image ID).
+# Optional: commit updated Helm values (image.repository + image.tag) so ArgoCD syncs automatically.
+#
+name: Build and push ai-poc-container
+
+on:
+  push:
+    branches: [main, feature/g4dn-xlarge-instance]
+    paths:
+      - 'ai-poc-container/**'
+      - 'helm/ai-poc-container/**'
+      - '.github/workflows/build-ai-poc-container.yml'
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: 'Image variant to build'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - cpu
+          - gpu
+          - both
+      update_helm:
+        description: 'Commit updated image tag to Helm values (so ArgoCD syncs)'
+        required: false
+        default: true
+        type: boolean
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/ai-poc-container
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ github.event_name == 'workflow_dispatch' && inputs.variant != 'both' && fromJSON(format('["{0}"]', inputs.variant)) || fromJSON('["cpu", "gpu"]') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push (${{ matrix.variant }})
+        id: build
+        run: |
+          BUILD_TAG="build-${{ matrix.variant }}-${{ github.run_id }}"
+          if [ "${{ matrix.variant }}" = "gpu" ]; then
+            TORCH_INDEX="cu121"
+          else
+            TORCH_INDEX="cpu"
+          fi
+          cd ai-poc-container
+          docker buildx build \
+            --platform linux/amd64 \
+            --build-arg TORCH_INDEX="$TORCH_INDEX" \
+            -t "${{ env.IMAGE_NAME }}:$BUILD_TAG" \
+            --load \
+            .
+          IMAGE_ID=$(docker images "${{ env.IMAGE_NAME }}:$BUILD_TAG" --format "{{.ID}}" | head -1)
+          SHORT_ID="${IMAGE_ID:0:12}"
+          PUSH_TAG="${{ matrix.variant }}-$SHORT_ID"
+          docker tag "${{ env.IMAGE_NAME }}:$BUILD_TAG" "${{ env.IMAGE_NAME }}:$PUSH_TAG"
+          docker push "${{ env.IMAGE_NAME }}:$PUSH_TAG"
+          echo "tag=$PUSH_TAG" >> $GITHUB_OUTPUT
+          echo "variant=${{ matrix.variant }}" >> $GITHUB_OUTPUT
+          echo "Pushed ${{ env.IMAGE_NAME }}:$PUSH_TAG"
+
+      - name: Prepare tag artifact
+        run: echo "${{ steps.build.outputs.tag }}" > tag-${{ matrix.variant }}.txt
+
+      - name: Upload tag for Helm update
+        uses: actions/upload-artifact@v4
+        with:
+          name: tag-${{ matrix.variant }}
+          path: tag-${{ matrix.variant }}.txt
+          retention-days: 1
+
+      - name: Summary
+        run: |
+          echo "### Build summary" >> $GITHUB_STEP_SUMMARY
+          echo "- **Registry:** GitHub Container Registry (ghcr.io)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Image:** ${{ env.IMAGE_NAME }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Variant:** ${{ matrix.variant }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Tag:** ${{ steps.build.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Helm:** set \`image.repository\` to \`${{ env.IMAGE_NAME }}\` and \`image.tag\` to \`${{ steps.build.outputs.tag }}\` in \`helm/ai-poc-container/values${{ matrix.variant == 'gpu' && '-gpu' || '' }}.yaml\`" >> $GITHUB_STEP_SUMMARY
+
+  update-helm:
+    runs-on: ubuntu-latest
+    needs: build
+    if: success() && (github.event_name != 'workflow_dispatch' || inputs.update_helm == true)
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download all tag artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: tag-*
+          merge-multiple: false
+
+      - name: Update Helm values and push
+        run: |
+          set -e
+          IMAGE_NAME="${{ env.IMAGE_NAME }}"
+          HELM_DIR="helm/ai-poc-container"
+          UPDATED=""
+
+          for dir in tag-*/; do
+            [ -d "$dir" ] || continue
+            TAG=$(cat "$dir"*.txt 2>/dev/null | head -1 | tr -d '\n')
+            [ -n "$TAG" ] || continue
+            case "$dir" in
+              tag-cpu/) VFILE="$HELM_DIR/values.yaml" ;;
+              tag-gpu/) VFILE="$HELM_DIR/values-gpu.yaml" ;;
+              *) continue ;;
+            esac
+            [ -f "$VFILE" ] || continue
+            sed -i.bak -e "s|repository:.*|repository: $IMAGE_NAME|" -e "s|tag: *\".*\"|tag: \"$TAG\"|" "$VFILE"
+            rm -f "${VFILE}.bak"
+            git add "$VFILE"
+            UPDATED="$UPDATED $VFILE=$TAG"
+          done
+
+          if [ -z "$UPDATED" ]; then
+            echo "No Helm values updated (no tag artifacts)"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(ci): update ai-poc-container image tags from GHCR build$UPDATED" || true
+          git push || echo "Nothing to push or push failed"
