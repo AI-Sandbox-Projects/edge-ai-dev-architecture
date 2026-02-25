@@ -2,6 +2,8 @@
 # No Docker Hub secrets needed — uses GITHUB_TOKEN to push to ghcr.io.
 # Tag format: cpu-<IMAGE_ID> or gpu-<IMAGE_ID> (12-char image ID).
 # Optional: commit updated Helm values (image.repository + image.tag) so ArgoCD syncs automatically.
+# ai-poc-container is cloned from github.com/ai-engineering-lab/ai-poc-container (branch feature/opus4.6 or submodule commit).
+# If that repo is private: add secret REPO_ACCESS_TOKEN (PAT with repo scope) and the workflow will use it to clone.
 #
 name: Build and push ai-poc-container
 
@@ -49,19 +51,22 @@ jobs:
 
       - name: Fetch ai-poc-container submodule
         env:
-          # Default: same repo. If "Repository not found" or commit missing, set Actions variable AI_POC_CONTAINER_REPO to "owner/repo" (the repo that contains the Dockerfile).
-          AI_POC_REPO: ${{ vars.AI_POC_CONTAINER_REPO || github.repository }}
+          AI_POC_REPO: ${{ vars.AI_POC_CONTAINER_REPO || format('{0}/ai-poc-container', github.repository_owner) }}
+          AI_POC_BRANCH: ${{ vars.AI_POC_CONTAINER_BRANCH || 'feature/opus4.6' }}
+          # Use PAT if repo is private (GITHUB_TOKEN only has access to the current repo)
+          CLONE_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           SUBMODULE_COMMIT=$(git ls-tree HEAD ai-poc-container | awk '{print $3}')
-          if [ -z "$SUBMODULE_COMMIT" ]; then
-            echo "No submodule reference for ai-poc-container"
-            exit 1
-          fi
           rm -rf ai-poc-container
-          echo "Cloning $AI_POC_REPO at commit $SUBMODULE_COMMIT"
-          git clone "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${AI_POC_REPO}.git" ai-poc-container
-          cd ai-poc-container && git checkout "$SUBMODULE_COMMIT" && cd ..
-          echo "Checked out ai-poc-container at $SUBMODULE_COMMIT"
+          echo "Cloning $AI_POC_REPO (branch $AI_POC_BRANCH)"
+          git clone -b "$AI_POC_BRANCH" --depth 50 "https://x-access-token:${CLONE_TOKEN}@github.com/${AI_POC_REPO}.git" ai-poc-container
+          cd ai-poc-container
+          if [ -n "$SUBMODULE_COMMIT" ]; then
+            git fetch --depth 1 origin "$SUBMODULE_COMMIT" 2>/dev/null || true
+            git checkout "$SUBMODULE_COMMIT" 2>/dev/null || echo "Using branch $AI_POC_BRANCH (commit $SUBMODULE_COMMIT not in shallow clone)"
+          fi
+          cd ..
+          echo "Ready: ai-poc-container"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
