@@ -1,5 +1,6 @@
 #!/bin/bash
 # Update ArgoCD repository credentials using GITHUB_USER and GITHUB_PAT.
+# Creates the secret in namespace argocd (required for ArgoCD to use it).
 # Usage: source ~/.zshrc  # or export GITHUB_USER and GITHUB_PAT
 #        export KUBECONFIG=~/.kube/config-aws-k8s
 #        ./scripts/argocd-setup-repo-credentials.sh
@@ -7,7 +8,8 @@ set -e
 
 REPO_URL="${ARGOCD_REPO_URL:-https://github.com/ai-engineering-lab/edge-ai-dev-architecture.git}"
 SECRET_NAME="repo-edge-ai-dev-architecture"
-NAMESPACE="${ARGOCD_NAMESPACE:-default}"
+# ArgoCD reads repository secrets only from the argocd namespace
+NAMESPACE="${ARGOCD_NAMESPACE:-argocd}"
 
 echo "=========================================="
 echo "ArgoCD: Update repo credentials"

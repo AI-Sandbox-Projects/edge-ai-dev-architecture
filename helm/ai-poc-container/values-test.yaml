@@ -1,0 +1,5 @@
+# Test overrides for ai-poc-container
+replicaCount: 1
+image:
+  tag: "latest"
+  pullPolicy: Always

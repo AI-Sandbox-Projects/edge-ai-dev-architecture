@@ -1,0 +1,7 @@
+SOC ML Hub (ai-poc-container) has been deployed.
+
+  App URL (NodePort): http://<node-ip>:{{ .Values.service.nodePort }}
+  Streamlit health:   /_stcore/health
+
+To get the node IP (when using NodePort):
+  kubectl get nodes -o wide

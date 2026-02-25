@@ -1,0 +1,32 @@
+# Design & architecture by Dang Hoang, AI Engineer
+# Default values for ai-poc-container (SOC ML Hub).
+
+replicaCount: 1
+
+image:
+  # Docker Hub: https://hub.docker.com/repository/docker/aiengineeringlab/ai-poc-container
+  repository: aiengineeringlab/ai-poc-container
+  pullPolicy: Always
+  tag: "ea3012a45e53"
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8501   # Streamlit default
+  nodePort: 30199
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 1Gi
+  requests:
+    cpu: 200m
+    memory: 512Mi
+
+env:
+  PORT: "8501"
+  NAMESPACE: "namespace-dev"
+  ENVIRONMENT: "development"
+  DATA_DIR: "/app/data"
+  POC_TYPE: "streamlit"
+  POC_ENTRY: "Home.py"
