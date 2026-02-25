@@ -48,6 +48,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Fetch ai-poc-container submodule
+        env:
+          # Default: same repo. If "Repository not found" or commit missing, set Actions variable AI_POC_CONTAINER_REPO to "owner/repo" (the repo that contains the Dockerfile).
+          AI_POC_REPO: ${{ vars.AI_POC_CONTAINER_REPO || github.repository }}
         run: |
           SUBMODULE_COMMIT=$(git ls-tree HEAD ai-poc-container | awk '{print $3}')
           if [ -z "$SUBMODULE_COMMIT" ]; then
@@ -55,7 +58,8 @@ jobs:
             exit 1
           fi
           rm -rf ai-poc-container
-          git clone "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository_owner }}/ai-poc-container.git" ai-poc-container
+          echo "Cloning $AI_POC_REPO at commit $SUBMODULE_COMMIT"
+          git clone "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${AI_POC_REPO}.git" ai-poc-container
           cd ai-poc-container && git checkout "$SUBMODULE_COMMIT" && cd ..
           echo "Checked out ai-poc-container at $SUBMODULE_COMMIT"
 
