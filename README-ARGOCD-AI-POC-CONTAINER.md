@@ -120,11 +120,45 @@ Then open: **http://localhost:30199**
 |------|--------|
 | `scripts/argocd-application-ai-poc-container.yaml` | ArgoCD Application (repo, path, branch, destination namespace) |
 | `scripts/argocd-setup-repo-credentials.sh` | Create repo secret for private GitHub (set `ARGOCD_NAMESPACE` to match ArgoCD) |
-| `helm/ai-poc-container/` | Helm chart (Chart.yaml, values.yaml, templates/) |
+| `helm/ai-poc-container/` | Helm chart (Chart.yaml, values.yaml, values-gpu.yaml, templates/) |
+| `README-GPU-G4DN.md` | Enabling GPU with g4dn.xlarge (Terraform, driver, device plugin, image) |
 
 ---
 
-## 9. Quick checklist
+## 9. Improving app speed
+
+**Cluster / Helm (already applied in this repo):**
+
+- **More CPU and memory:** Chart uses 1 CPU and 2Gi memory (limits), 500m / 1Gi requests, so the pod is less likely to be throttled.
+- **Faster readiness:** Probe `initialDelaySeconds` reduced (readiness 30s, liveness 45s) so the app is marked Ready sooner.
+- **Streamlit env:** `STREAMLIT_BROWSER_GATHER_USAGE_STATS=false` and `STREAMLIT_SERVER_HEADLESS=true` to reduce overhead.
+
+**To give even more resources**, override in values or a custom values file:
+
+```yaml
+resources:
+  limits:
+    cpu: "2"
+    memory: 4Gi
+  requests:
+    cpu: "1"
+    memory: 2Gi
+```
+
+**App-level (Streamlit code):**
+
+- Use **`@st.cache_data`** (or `@st.cache_resource` for heavy objects) for expensive loads (dataframes, model load, API calls) so reruns don’t recompute.
+- Avoid rerunning the whole script: use **`st.session_state`** for user choices and only recompute when inputs change.
+- Lazy-load heavy pages or use **`st.fragment`** (Streamlit 1.33+) to limit what reruns when interacting.
+- For ML: load models once in `@st.cache_resource` and reuse; keep datasets small or sample for the UI.
+
+After changing `helm/ai-poc-container/values.yaml`, commit and push; ArgoCD will sync and roll the deployment. If you override values via ArgoCD (e.g. values override in the Application), update there and refresh.
+
+**PyTorch `torch.classes` error:** If you see `Tried to instantiate class '__path__._path', but it does not exist! Ensure that it is registered via torch::class_`, it is usually triggered by Streamlit’s file watcher inspecting PyTorch internals. The chart sets `STREAMLIT_SERVER_ENABLE_FILE_WATCHER=false` to avoid this; ensure that env is applied and restart the pod if the error persists.
+
+---
+
+## 10. Quick checklist
 
 - [ ] Repo **edge-ai-dev-architecture** is public, or repo secret exists in ArgoCD’s namespace
 - [ ] Application is in the **same namespace** as ArgoCD (e.g. default)

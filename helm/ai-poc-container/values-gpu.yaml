@@ -1,0 +1,16 @@
+# GPU override for ai-poc-container (g4dn.xlarge / NVIDIA T4)
+# Use only when: node has GPU + NVIDIA device plugin + GPU-capable image
+# Apply with: helm upgrade -f values.yaml -f values-gpu.yaml ...
+# Or in ArgoCD: add this file to helm.valueFiles in the Application spec
+
+resources:
+  limits:
+    nvidia.com/gpu: 1
+  # cpu/memory inherited from values.yaml; increase if needed for GPU workload
+  # limits:
+  #   cpu: "2"
+  #   memory: 4Gi
+
+# Optional: schedule only on GPU nodes (e.g. g4dn.xlarge)
+# nodeSelector:
+#   node.kubernetes.io/instance-type: g4dn.xlarge

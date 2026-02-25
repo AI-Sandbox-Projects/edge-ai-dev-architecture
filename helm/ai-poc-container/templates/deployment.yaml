@@ -33,7 +33,7 @@ spec:
           httpGet:
             path: /_stcore/health
             port: http
-          initialDelaySeconds: 90
+          initialDelaySeconds: 45
           periodSeconds: 15
           timeoutSeconds: 10
           failureThreshold: 3
@@ -41,7 +41,7 @@ spec:
           httpGet:
             path: /_stcore/health
             port: http
-          initialDelaySeconds: 60
+          initialDelaySeconds: 30
           periodSeconds: 10
           timeoutSeconds: 10
           failureThreshold: 3

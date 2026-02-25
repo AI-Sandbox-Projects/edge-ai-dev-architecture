@@ -20,7 +20,7 @@ variable "environment" {
 }
 
 variable "instance_type" {
-  description = "EC2 instance type (t3.xlarge recommended for 1 master + ArgoCD + apps)"
+  description = "EC2 instance type (t3.xlarge for CPU-only; g4dn.xlarge for GPU / NVIDIA T4)"
   type        = string
   default     = "t3.xlarge"
 }
@@ -29,6 +29,12 @@ variable "worker_count" {
   description = "Number of worker nodes"
   type        = number
   default     = 0
+}
+
+variable "worker_instance_type" {
+  description = "EC2 instance type for worker nodes (e.g. g4dn.xlarge for GPU). If unset, uses instance_type."
+  type        = string
+  default     = null
 }
 
 variable "volume_size" {

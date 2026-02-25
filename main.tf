@@ -216,7 +216,7 @@ resource "aws_instance" "k8s_master" {
 resource "aws_instance" "k8s_worker" {
   count                  = var.worker_count
   ami                    = data.aws_ami.ubuntu.id
-  instance_type          = var.instance_type
+  instance_type          = coalesce(var.worker_instance_type, var.instance_type)
   key_name               = var.create_key_pair ? aws_key_pair.k8s_key[0].key_name : var.existing_key_name
   vpc_security_group_ids = [aws_security_group.k8s_worker.id]
   
