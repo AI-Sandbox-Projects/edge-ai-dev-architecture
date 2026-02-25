@@ -7,7 +7,7 @@ image:
   # Docker Hub: https://hub.docker.com/repository/docker/aiengineeringlab/ai-poc-container
   repository: aiengineeringlab/ai-poc-container
   pullPolicy: Always
-  tag: "ea3012a45e53"
+  tag: "c27324800025"
 
 service:
   type: NodePort
