@@ -94,17 +94,31 @@ Use the same namespace as in step 5 (e.g. `default` or `argocd`).
 
 The chart exposes the service as **NodePort 30199**.
 
-**URL:** `http://<NODE_IP>:30199`
+### Quick access (one command)
 
-Get a node IP:
+With your **SSH tunnel running** in another terminal (`./connect-k8s.sh`):
 
 ```bash
-kubectl get nodes -o wide
+./scripts/access-ai-poc-container.sh
 ```
 
-Use **INTERNAL-IP** from the same network (e.g. VPN) or **EXTERNAL-IP** if nodes are public. Example: `http://3.98.xx.xx:30199`.
+Then open **http://localhost:30199**. (Ctrl+C stops the port-forward.)
 
-**Local port-forward (e.g. when nodes are not directly reachable):**
+**Options:**
+
+| Command | Effect |
+|--------|--------|
+| `./scripts/access-ai-poc-container.sh` | Port-forward in foreground; open the URL in your browser |
+| `./scripts/access-ai-poc-container.sh --url` | Print the NodePort URL only (e.g. `http://<node-ip>:30199`) |
+| `./scripts/access-ai-poc-container.sh --open` | Port-forward in background and open browser (macOS/Linux) |
+
+### Manual access
+
+**NodePort URL:** `http://<NODE_IP>:30199`
+
+Get a node IP: `kubectl get nodes -o wide` — use **EXTERNAL-IP** if nodes are public, or **INTERNAL-IP** from the same network.
+
+**Port-forward (when nodes are not directly reachable):**
 
 ```bash
 kubectl port-forward -n namespace-dev svc/ai-poc-container 30199:80

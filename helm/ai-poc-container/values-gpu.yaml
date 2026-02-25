@@ -11,6 +11,6 @@ resources:
   #   cpu: "2"
   #   memory: 4Gi
 
-# Optional: schedule only on GPU nodes (e.g. g4dn.xlarge)
-# nodeSelector:
-#   node.kubernetes.io/instance-type: g4dn.xlarge
+# Schedule on GPU node (label set in METHOD-B: kubectl label node <worker> nvidia.com/gpu-node=true)
+nodeSelector:
+  nvidia.com/gpu-node: "true"
