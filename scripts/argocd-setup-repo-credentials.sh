@@ -1,9 +1,14 @@
 #!/bin/bash
 # Update ArgoCD repository credentials using GITHUB_USER and GITHUB_PAT.
 # Creates the secret in namespace argocd (required for ArgoCD to use it).
-# Usage: source ~/.zshrc  # or export GITHUB_USER and GITHUB_PAT
+#
+# Usage: export GITHUB_USER=<your-github-username> GITHUB_PAT=<your-personal-access-token>
 #        export KUBECONFIG=~/.kube/config-aws-k8s
 #        ./scripts/argocd-setup-repo-credentials.sh
+#
+# Important: Use your GitHub *username* (the account that owns the PAT), not the org name.
+# PAT must have repo scope (classic) or Contents read + Metadata read (fine-grained),
+# and for org repos the token must be authorized for the org in GitHub.
 set -e
 
 REPO_URL="${ARGOCD_REPO_URL:-https://github.com/ai-engineering-lab/edge-ai-dev-architecture.git}"
@@ -26,6 +31,8 @@ fi
 
 if [ -z "${GITHUB_USER}" ] || [ -z "${GITHUB_PAT}" ]; then
   echo "Set GITHUB_USER and GITHUB_PAT (e.g. in ~/.zshrc then: source ~/.zshrc)"
+  echo "  GITHUB_USER = your GitHub username (account that owns the PAT), not the org name"
+  echo "  GITHUB_PAT  = Personal Access Token with repo access to this repository"
   exit 1
 fi
 

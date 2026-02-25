@@ -1,12 +1,12 @@
 # ArgoCD Application: AI PoC Container (SOC ML Hub - multi-PoC Streamlit)
 # Path is in main repo so GitHub URL works: .../tree/feature/g4dn-xlarge-instance/helm/ai-poc-container
+# Use same namespace as ArgoCD (default if ArgoCD was installed in default).
 # Apply with: kubectl apply -f scripts/argocd-application-ai-poc-container.yaml
-# Or use: ./scripts/argocd-add-ai-poc-container.sh
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: ai-poc-container
-  namespace: argocd
+  namespace: default
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
