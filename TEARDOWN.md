@@ -42,9 +42,9 @@ helm list --all-namespaces
 ### 1.2 Delete Helm Releases
 
 ```bash
-# Delete project Helm releases (edge-ai-dev, unusual-login-detection, etc.)
+# Delete project Helm releases (edge-ai-dev, ai-poc-container, etc.)
 helm uninstall edge-ai-dev --namespace namespace-dev 2>/dev/null || true
-helm uninstall unusual-login-detection --namespace namespace-dev 2>/dev/null || true
+helm uninstall ai-poc-container --namespace namespace-dev 2>/dev/null || true
 helm uninstall demo --namespace demo 2>/dev/null || true
 
 # Verify all releases are deleted
@@ -374,7 +374,7 @@ echo "Starting teardown process..."
 echo "Deleting Helm releases..."
 export KUBECONFIG=~/.kube/config-aws-k8s
 helm uninstall edge-ai-dev --namespace $NAMESPACE 2>/dev/null || true
-helm uninstall unusual-login-detection --namespace $NAMESPACE 2>/dev/null || true
+helm uninstall ai-poc-container --namespace $NAMESPACE 2>/dev/null || true
 helm uninstall demo --namespace demo 2>/dev/null || true
 
 # Step 2: Wait for LoadBalancer deletion
@@ -415,7 +415,7 @@ echo "Teardown complete!"
 # Quick teardown commands
 export KUBECONFIG=~/.kube/config-aws-k8s
 helm uninstall edge-ai-dev --namespace namespace-dev 2>/dev/null || true
-helm uninstall unusual-login-detection --namespace namespace-dev 2>/dev/null || true
+helm uninstall ai-poc-container --namespace namespace-dev 2>/dev/null || true
 helm uninstall demo --namespace demo 2>/dev/null || true
 kubectl delete namespace namespace-dev 2>/dev/null || true
 kubectl delete namespace demo 2>/dev/null || true

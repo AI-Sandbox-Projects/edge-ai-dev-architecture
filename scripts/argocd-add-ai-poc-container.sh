@@ -1,17 +1,17 @@
 #!/bin/bash
-# Add Unusual Login Detection app to ArgoCD.
-# Usage: export KUBECONFIG=~/.kube/config-aws-k8s && ./scripts/argocd-add-unusual-login-detection.sh
-# Optional: REVISION=feature/install-argocd ./scripts/argocd-add-unusual-login-detection.sh
+# Add AI PoC Container app to ArgoCD (SOC ML Hub - multi-PoC Streamlit).
+# Usage: export KUBECONFIG=~/.kube/config-aws-k8s && ./scripts/argocd-add-ai-poc-container.sh
+# Optional: REVISION=<branch> ./scripts/argocd-add-ai-poc-container.sh
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-APP_MANIFEST="$SCRIPT_DIR/argocd-application-unusual-login-detection.yaml"
+APP_MANIFEST="$SCRIPT_DIR/argocd-application-ai-poc-container.yaml"
 
 echo "=========================================="
-echo "ArgoCD: Add Unusual Login Detection"
+echo "ArgoCD: Add AI PoC Container"
 echo "=========================================="
 echo "  Repo:  https://github.com/ai-engineering-lab/edge-ai-dev-architecture.git"
-echo "  Path:  Unusual-Login-Detection/helm/unusual-login-detection"
+echo "  Path:  ai-poc-container/helm/ai-poc-container"
 echo "  NS:    namespace-dev"
 echo ""
 
@@ -38,6 +38,6 @@ kubectl apply -f "$MANIFEST_FILE"
 [ "$MANIFEST_FILE" != "$APP_MANIFEST" ] && rm -f "$MANIFEST_FILE"
 
 echo ""
-echo "Done. Sync in ArgoCD UI or: argocd app sync unusual-login-detection"
+echo "Done. Sync in ArgoCD UI or: argocd app sync ai-poc-container"
 echo "App URL (NodePort 30199): http://<master-ip>:30199"
 echo ""

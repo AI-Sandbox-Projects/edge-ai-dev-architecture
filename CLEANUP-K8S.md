@@ -63,7 +63,7 @@ export KUBECONFIG=~/.kube/config-aws-k8s
 
 # Remove all Helm releases
 helm uninstall edge-ai-dev -n namespace-dev 2>/dev/null || true
-helm uninstall unusual-login-detection -n namespace-dev 2>/dev/null || true
+helm uninstall ai-poc-container -n namespace-dev 2>/dev/null || true
 helm uninstall demo -n demo 2>/dev/null || true
 
 # Or remove all resources (be careful!)
@@ -100,7 +100,7 @@ export KUBECONFIG=~/.kube/config-aws-k8s
 # Check edge-ai-dev
 kubectl get all -n namespace-dev -l app.kubernetes.io/name=edge-ai-dev
 
-# Check unusual-login-detection
+# Check ai-poc-container (chart label is unusual-login-detection)
 kubectl get all -n namespace-dev -l app.kubernetes.io/name=unusual-login-detection
 
 # Check demo (if in demo namespace)
@@ -138,7 +138,7 @@ echo ""
 # Remove Helm releases
 echo "Removing Helm releases..."
 helm uninstall edge-ai-dev -n $NAMESPACE 2>/dev/null && echo "✅ edge-ai-dev removed" || echo "⚠️  edge-ai-dev not found"
-helm uninstall unusual-login-detection -n $NAMESPACE 2>/dev/null && echo "✅ unusual-login-detection removed" || echo "⚠️  unusual-login-detection not found"
+helm uninstall ai-poc-container -n $NAMESPACE 2>/dev/null && echo "✅ ai-poc-container removed" || echo "⚠️  ai-poc-container not found"
 helm uninstall demo -n demo 2>/dev/null && echo "✅ demo removed" || echo "⚠️  demo not found"
 
 echo ""
@@ -247,7 +247,7 @@ export KUBECONFIG=~/.kube/config-aws-k8s
 
 # Remove project Helm releases
 helm uninstall edge-ai-dev -n namespace-dev 2>/dev/null || true
-helm uninstall unusual-login-detection -n namespace-dev 2>/dev/null || true
+helm uninstall ai-poc-container -n namespace-dev 2>/dev/null || true
 helm uninstall demo -n demo 2>/dev/null || true
 
 # List all resources

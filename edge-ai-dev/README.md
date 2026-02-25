@@ -166,7 +166,7 @@ If you see platform mismatch errors:
 
 ## Related Projects
 
-- `Unusual-Login-Detection` - Helm chart in same repo
+- `ai-poc-container` - SOC ML Hub (multi-PoC Streamlit) in same repo
 - `demo` - Demo app (see demo-deploy/)
 
 ## License

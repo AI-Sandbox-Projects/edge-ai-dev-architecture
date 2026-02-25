@@ -4,15 +4,15 @@
 replicaCount: 2
 
 image:
-  repository: aiengineeringlab/unusual-login-detection-dhi
+  repository: aiengineeringlab/edge-ai-dev
   pullPolicy: Always
-  tag: "eb9adc0f09c1"
+  tag: "latest"
 
 service:
   type: NodePort
   port: 80
   targetPort: 8080
-  nodePort: 30099
+  nodePort: 30088
 
 resources:
   limits:

@@ -142,7 +142,7 @@ All should return the file path (meaning they're ignored).
 git commit -m "Initial commit: Kubernetes on AWS with Terraform
 
 - Terraform configuration for AWS EC2 Kubernetes cluster
-- Helm charts for edge-ai-dev, unusual-login-detection, demo
+- Helm charts for edge-ai-dev, ai-poc-container, demo
 - Build and deployment scripts
 - Comprehensive documentation
 - Security best practices and .gitignore"

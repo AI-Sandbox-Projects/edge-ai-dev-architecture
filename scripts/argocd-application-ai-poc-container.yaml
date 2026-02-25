@@ -1,10 +1,10 @@
-# ArgoCD Application: Unusual Login Detection (Helm from Git)
-# Apply with: kubectl apply -f scripts/argocd-application-unusual-login-detection.yaml
-# Or use: ./scripts/argocd-add-unusual-login-detection.sh
+# ArgoCD Application: AI PoC Container (SOC ML Hub - multi-PoC Streamlit)
+# Apply with: kubectl apply -f scripts/argocd-application-ai-poc-container.yaml
+# Or use: ./scripts/argocd-add-ai-poc-container.sh
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: unusual-login-detection
+  name: ai-poc-container
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -13,7 +13,7 @@ spec:
   source:
     repoURL: https://github.com/ai-engineering-lab/edge-ai-dev-architecture.git
     targetRevision: main
-    path: Unusual-Login-Detection/helm/unusual-login-detection
+    path: ai-poc-container/helm/ai-poc-container
     helm:
       valueFiles:
         - values.yaml
