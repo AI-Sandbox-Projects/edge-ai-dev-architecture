@@ -53,13 +53,24 @@ jobs:
         env:
           AI_POC_REPO: ${{ vars.AI_POC_CONTAINER_REPO || format('{0}/ai-poc-container', github.repository_owner) }}
           AI_POC_BRANCH: ${{ vars.AI_POC_CONTAINER_BRANCH || 'feature/opus4.6' }}
-          # Use PAT if repo is private (GITHUB_TOKEN only has access to the current repo)
+          # For private repo: add secret REPO_ACCESS_TOKEN (PAT with repo scope). GITHUB_TOKEN cannot access other repos.
           CLONE_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          SUBMODULE_COMMIT=$(git ls-tree HEAD ai-poc-container | awk '{print $3}')
+          SUBMODULE_COMMIT=$(git ls-tree HEAD ai-poc-container 2>/dev/null | awk '{print $3}' || true)
           rm -rf ai-poc-container
           echo "Cloning $AI_POC_REPO (branch $AI_POC_BRANCH)"
+          set +e
           git clone -b "$AI_POC_BRANCH" --depth 50 "https://x-access-token:${CLONE_TOKEN}@github.com/${AI_POC_REPO}.git" ai-poc-container
+          ec=$?
+          set -e
+          if [ $ec -ne 0 ]; then
+            echo "Authenticated clone failed (exit $ec), trying unauthenticated (public repos only)..."
+            git clone -b "$AI_POC_BRANCH" --depth 50 "https://github.com/${AI_POC_REPO}.git" ai-poc-container
+            if [ $? -ne 0 ]; then
+              echo "::error::Repository not found or private. Add a PAT as secret REPO_ACCESS_TOKEN (Settings > Secrets) with access to $AI_POC_REPO."
+              exit 1
+            fi
+          fi
           cd ai-poc-container
           if [ -n "$SUBMODULE_COMMIT" ]; then
             git fetch --depth 1 origin "$SUBMODULE_COMMIT" 2>/dev/null || true
