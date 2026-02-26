@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: demo
-          image: aiengineeringlab/ai-poc-container:linux-5f5478e7680a
+          image: aiengineeringlab/ai-poc-container:linux-3741536babe0
           imagePullPolicy: Always
           ports:
             - name: http
