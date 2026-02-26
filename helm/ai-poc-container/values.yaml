@@ -7,7 +7,7 @@ image:
   # GHCR: https://github.com/orgs/ai-engineering-lab/packages/container/package/ai-poc-container
   repository: ghcr.io/ai-engineering-lab/ai-poc-container
   pullPolicy: Always
-  tag: "cpu-b376d5b63d5f"
+  tag: "cpu-f523eb852e59"
 
 service:
   type: NodePort

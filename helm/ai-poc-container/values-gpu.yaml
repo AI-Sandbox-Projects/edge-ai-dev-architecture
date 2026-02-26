@@ -5,7 +5,7 @@
 
 # CUDA image: tag = gpu-<IMAGE_ID> (from BUILD_GPU=1 ./scripts/build-and-push-ai-poc-container.sh)
 image:
-  tag: "gpu-e9170bb11740"
+  tag: "gpu-41f52c6a3315"
 
 resources:
   limits:
