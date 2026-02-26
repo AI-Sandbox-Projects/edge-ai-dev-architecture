@@ -4,7 +4,7 @@
 replicaCount: 1
 
 image:
-  # Docker Hub: https://hub.docker.com/repository/docker/aiengineeringlab/ai-poc-container
+  # GHCR: https://github.com/orgs/ai-engineering-lab/packages/container/package/ai-poc-container
   repository: ghcr.io/ai-engineering-lab/ai-poc-container
   pullPolicy: Always
   tag: "cpu-b376d5b63d5f"

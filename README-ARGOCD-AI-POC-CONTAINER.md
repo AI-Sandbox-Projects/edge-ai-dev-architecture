@@ -128,6 +128,33 @@ Then open: **http://localhost:30199**
 
 ---
 
+## 7b. Build with GitHub Actions (optional)
+
+The repo has a workflow that builds and pushes the CPU and/or GPU image to **GitHub Container Registry (ghcr.io)**. No Docker Hub (or other) secrets are required; the workflow uses the built-in `GITHUB_TOKEN` to push.
+
+**Triggers:**
+
+- **Push:** Pushes to `main` or `feature/g4dn-xlarge-instance` that touch `ai-poc-container/**` or `helm/ai-poc-container/**` build **both** CPU and GPU images.
+- **Manual:** **Actions** → **Build and push ai-poc-container** → **Run workflow** → choose **cpu**, **gpu**, or **both**.
+
+**Image location:** Images are stored at  
+`ghcr.io/<owner>/ai-poc-container:<tag>`  
+(e.g. `ghcr.io/ai-engineering-lab/ai-poc-container:gpu-abc123def456`).  
+If the repo is under an org, make the package **public** (repo → **Packages** → the package → **Package settings** → **Change visibility**) so the cluster can pull without extra auth, or configure imagePullSecrets for private.
+
+**After the run:** In the workflow summary you’ll see the tag and image. Then:
+
+The workflow can **update Helm values automatically** (default for push; for manual run you can uncheck "Commit updated image tag to Helm values"). The **update-helm** job commits updated `image.repository` (GHCR) and `image.tag` to the values files and pushes, so ArgoCD syncs on the next refresh. If you disabled auto-update, set **image.repository** to `ghcr.io/<owner>/ai-poc-container` and **image.tag** to the printed tag, then commit and push.
+
+**Next steps to fully automate:**
+
+1. **Run the workflow once:** Actions → Build and push ai-poc-container → Run workflow → choose **both** (or cpu/gpu). Wait for green; images are pushed to GHCR and Helm values are updated and pushed.
+2. **Make the package public** (if the cluster has no GHCR auth): GitHub → **Packages** → **ai-poc-container** → Package settings → **Change visibility** → Public.
+3. **ArgoCD:** Refresh/sync the ai-poc-container app so it uses the new image.
+4. For **private** GHCR images, add an imagePullSecret to the cluster and to the Helm chart.
+
+---
+
 ## 8. Files involved
 
 | File | Purpose |
@@ -136,6 +163,22 @@ Then open: **http://localhost:30199**
 | `scripts/argocd-setup-repo-credentials.sh` | Create repo secret for private GitHub (set `ARGOCD_NAMESPACE` to match ArgoCD) |
 | `helm/ai-poc-container/` | Helm chart (Chart.yaml, values.yaml, values-gpu.yaml, templates/) |
 | `README-GPU-G4DN.md` | Enabling GPU with g4dn.xlarge (Terraform, driver, device plugin, image) |
+
+---
+
+## 8b. Using the GPU (CUDA) image so the app shows "Device: cuda"
+
+The default image is built with **PyTorch CPU-only**, so the app shows `Device: cpu` and `PyTorch 2.x.x+cpu` even when the pod runs on the GPU node. To use the T4 GPU:
+
+1. **Build and push a CUDA image** (on your laptop or CI):
+   ```bash
+   BUILD_GPU=1 ./scripts/build-and-push-ai-poc-container.sh
+   ```
+   This builds with PyTorch CUDA 12.1 and pushes tag **`gpu-<IMAGE_ID>`** (e.g. `gpu-62101250cb53`). CPU builds use **`cpu-<IMAGE_ID>`**.
+
+2. **Set the new tag in Helm** — in `helm/ai-poc-container/values-gpu.yaml` set `image.tag` to the GPU tag (e.g. `gpu-62101250cb53`), commit and push. ArgoCD will sync and roll the deployment.
+
+3. After the new pod is running on the GPU worker, the app UI should show **Device: cuda**, **PyTorch 2.x.x+cu121**, and GPU name/memory.
 
 ---
 

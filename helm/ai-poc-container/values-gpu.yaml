@@ -3,6 +3,10 @@
 # Apply with: helm upgrade -f values.yaml -f values-gpu.yaml ...
 # Or in ArgoCD: add this file to helm.valueFiles in the Application spec
 
+# CUDA image: tag = gpu-<IMAGE_ID> (from BUILD_GPU=1 ./scripts/build-and-push-ai-poc-container.sh)
+image:
+  tag: "gpu-e9170bb11740"
+
 resources:
   limits:
     nvidia.com/gpu: 1
