@@ -67,3 +67,9 @@ variable "ssh_public_key_file" {
   type        = string
   default     = ""
 }
+
+variable "ssh_key_filename" {
+  description = "Basename of SSH private key in ~/.ssh/ (for Terraform output commands). Use this if your key file is named differently from the AWS key pair name (e.g. k8s-cluster-key.pem instead of k8s-cluster-k8s-key.pem)."
+  type        = string
+  default     = "k8s-cluster-key.pem"
+}

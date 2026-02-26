@@ -189,11 +189,12 @@ resource "aws_key_pair" "k8s_key" {
 
 # Kubernetes Master Node
 resource "aws_instance" "k8s_master" {
-  ami                    = data.aws_ami.ubuntu.id
-  instance_type          = var.instance_type
-  key_name               = var.create_key_pair ? aws_key_pair.k8s_key[0].key_name : var.existing_key_name
-  vpc_security_group_ids = [aws_security_group.k8s_master.id]
-  
+  ami                         = data.aws_ami.ubuntu.id
+  instance_type               = var.instance_type
+  key_name                    = var.create_key_pair ? aws_key_pair.k8s_key[0].key_name : var.existing_key_name
+  vpc_security_group_ids      = [aws_security_group.k8s_master.id]
+  associate_public_ip_address = false
+
   user_data = templatefile("${path.module}/scripts/install-k8s.sh", {
     node_type = "master"
     master_ip = ""
@@ -214,12 +215,13 @@ resource "aws_instance" "k8s_master" {
 
 # Kubernetes Worker Nodes
 resource "aws_instance" "k8s_worker" {
-  count                  = var.worker_count
-  ami                    = data.aws_ami.ubuntu.id
-  instance_type          = coalesce(var.worker_instance_type, var.instance_type)
-  key_name               = var.create_key_pair ? aws_key_pair.k8s_key[0].key_name : var.existing_key_name
-  vpc_security_group_ids = [aws_security_group.k8s_worker.id]
-  
+  count                        = var.worker_count
+  ami                          = data.aws_ami.ubuntu.id
+  instance_type                = coalesce(var.worker_instance_type, var.instance_type)
+  key_name                     = var.create_key_pair ? aws_key_pair.k8s_key[0].key_name : var.existing_key_name
+  vpc_security_group_ids       = [aws_security_group.k8s_worker.id]
+  associate_public_ip_address  = false
+
   user_data = templatefile("${path.module}/scripts/install-k8s.sh", {
     node_type = "worker"
     master_ip = aws_instance.k8s_master.private_ip
@@ -238,4 +240,22 @@ resource "aws_instance" "k8s_worker" {
   }
 
   depends_on = [aws_instance.k8s_master]
+}
+
+# Elastic IPs (static public IPs) for master and workers
+resource "aws_eip" "master" {
+  instance = aws_instance.k8s_master.id
+  domain   = "vpc"
+  tags = {
+    Name = "${var.project_name}-k8s-master-eip"
+  }
+}
+
+resource "aws_eip" "worker" {
+  count    = var.worker_count
+  instance = aws_instance.k8s_worker[count.index].id
+  domain   = "vpc"
+  tags = {
+    Name = "${var.project_name}-k8s-worker-${count.index + 1}-eip"
+  }
 }
