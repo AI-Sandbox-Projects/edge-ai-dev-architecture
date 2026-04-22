@@ -85,6 +85,15 @@ resource "aws_security_group" "k8s_master" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  # Flannel VXLAN (pod overlay between nodes; required for cross-node Service/pod traffic)
+  ingress {
+    description = "Flannel VXLAN overlay"
+    from_port   = 8472
+    to_port     = 8472
+    protocol    = "udp"
+    cidr_blocks = [data.aws_vpc.default.cidr_block]
+  }
+
   # HTTP server for join command (internal only)
   ingress {
     description = "HTTP server for join command"
@@ -148,6 +157,15 @@ resource "aws_security_group" "k8s_worker" {
     to_port         = 65535
     protocol        = "tcp"
     security_groups = [aws_security_group.k8s_master.id]
+  }
+
+  # Flannel VXLAN (pod overlay; master SG rule above is TCP-only)
+  ingress {
+    description = "Flannel VXLAN overlay"
+    from_port   = 8472
+    to_port     = 8472
+    protocol    = "udp"
+    cidr_blocks = [data.aws_vpc.default.cidr_block]
   }
 
   # All outbound traffic
@@ -216,7 +234,7 @@ resource "aws_instance" "k8s_master" {
 resource "aws_instance" "k8s_worker" {
   count                  = var.worker_count
   ami                    = data.aws_ami.ubuntu.id
-  instance_type          = var.instance_type
+  instance_type          = var.worker_instance_type != "" ? var.worker_instance_type : var.instance_type
   key_name               = var.create_key_pair ? aws_key_pair.k8s_key[0].key_name : var.existing_key_name
   vpc_security_group_ids = [aws_security_group.k8s_worker.id]
   
@@ -227,7 +245,7 @@ resource "aws_instance" "k8s_worker" {
 
   root_block_device {
     volume_type = "gp3"
-    volume_size = var.volume_size
+    volume_size = var.worker_volume_size > 0 ? var.worker_volume_size : var.volume_size
     encrypted   = true
   }
 

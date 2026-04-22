@@ -7,8 +7,9 @@ environment  = "dev"
 
 # Instance Configuration
 instance_type = "t3.medium"
-worker_count  = 2
-volume_size   = 20
+worker_count         = 2
+volume_size          = 20
+# worker_volume_size = 100  # optional; GB for worker root disk only (0 = same as volume_size)
 
 # SSH Key Configuration
 # Option 1: Use existing key pair

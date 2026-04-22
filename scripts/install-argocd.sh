@@ -19,6 +19,8 @@ NC='\033[0m'
 PATCH_NODEPORT=true
 [ "$1" = "--no-nodeport" ] && PATCH_NODEPORT=false
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 echo "=========================================="
 echo "ArgoCD Installation"
 echo "=========================================="
@@ -43,13 +45,14 @@ fi
 # Use server-side apply to avoid CRD "metadata.annotations: Too long" (256KB limit)
 echo -e "${YELLOW}Applying ArgoCD install manifest (server-side apply)...${NC}"
 kubectl create namespace "$ARGOCD_NAMESPACE" 2>/dev/null || true
-kubectl apply -f "$ARGOCD_INSTALL_URL" --server-side --force-conflicts
+# Upstream manifest expects -n argocd; without it, namespaced resources land in default.
+kubectl apply -n "$ARGOCD_NAMESPACE" -f "$ARGOCD_INSTALL_URL" --server-side --force-conflicts
 
 # Server-side apply can sometimes skip Deployments/StatefulSets in a single large manifest.
 # If argocd-server Deployment is missing, re-apply once to create workloads.
 if ! kubectl get deployment argocd-server -n "$ARGOCD_NAMESPACE" &>/dev/null; then
     echo -e "${YELLOW}Deployments not found after first apply. Re-applying to create workloads...${NC}"
-    kubectl apply -f "$ARGOCD_INSTALL_URL" --server-side --force-conflicts
+    kubectl apply -n "$ARGOCD_NAMESPACE" -f "$ARGOCD_INSTALL_URL" --server-side --force-conflicts
 fi
 # If Deployments still missing (server-side apply often skips them in large manifests),
 # apply namespace-scoped resources (no CRDs) with client-side apply so workloads are created.
@@ -68,7 +71,7 @@ if ! kubectl get deployment argocd-server -n "$ARGOCD_NAMESPACE" &>/dev/null; th
             function crd_doc(d) {
                 return (d ~ /apiextensions\.k8s\.io/ && d ~ /CustomResourceDefinition/) || d ~ /kind:[[:space:]]*CustomResourceDefinition/
             }
-        ' | kubectl apply -f - 2>/dev/null || true
+        ' | kubectl apply -n "$ARGOCD_NAMESPACE" -f - 2>/dev/null || true
     fi
 fi
 if ! kubectl get deployment argocd-server -n "$ARGOCD_NAMESPACE" &>/dev/null; then
@@ -92,15 +95,15 @@ for i in $(seq 1 30); do
     fi
     if [ $i -eq 15 ]; then
         echo -e "${YELLOW}Re-applying manifest to create any missing resources...${NC}"
-        kubectl apply -f "$ARGOCD_INSTALL_URL" --server-side --force-conflicts 2>/dev/null || true
+        kubectl apply -n "$ARGOCD_NAMESPACE" -f "$ARGOCD_INSTALL_URL" --server-side --force-conflicts 2>/dev/null || true
     fi
     sleep 2
 done
 
+FALLBACK_SVC="$SCRIPT_DIR/argocd-server-service.yaml"
+
 # If still missing, apply fallback Service manifest (script dir)
 if ! kubectl get svc argocd-server -n "$ARGOCD_NAMESPACE" &>/dev/null; then
-    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    FALLBACK_SVC="$SCRIPT_DIR/argocd-server-service.yaml"
     if [ -f "$FALLBACK_SVC" ]; then
         echo -e "${YELLOW}Creating argocd-server Service from fallback manifest...${NC}"
         sed "s/nodePort: 30080/nodePort: $ARGOCD_SERVER_NODEPORT/" "$FALLBACK_SVC" | kubectl apply -f -
@@ -108,17 +111,23 @@ if ! kubectl get svc argocd-server -n "$ARGOCD_NAMESPACE" &>/dev/null; then
     fi
 fi
 
-# Patch server to NodePort for access via master IP (optional, if service exists but is ClusterIP)
+# Expose UI on NodePort (HTTPS). Prefer manifest: upstream Service has two ports; patching
+# ports[0] sets HTTP (80) to NodePort and leaves HTTPS on a random port — use HTTPS-only Service.
 if [ "$PATCH_NODEPORT" = true ]; then
     echo ""
     if kubectl get svc argocd-server -n "$ARGOCD_NAMESPACE" &>/dev/null; then
-        SVC_TYPE=$(kubectl get svc argocd-server -n "$ARGOCD_NAMESPACE" -o jsonpath='{.spec.type}')
-        if [ "$SVC_TYPE" != "NodePort" ]; then
-            echo -e "${YELLOW}Patching argocd-server service to NodePort ($ARGOCD_SERVER_NODEPORT)...${NC}"
-            kubectl patch svc argocd-server -n "$ARGOCD_NAMESPACE" --type='json' -p="[{\"op\":\"replace\",\"path\":\"/spec/type\",\"value\":\"NodePort\"},{\"op\":\"replace\",\"path\":\"/spec/ports/0/nodePort\",\"value\":$ARGOCD_SERVER_NODEPORT}]" 2>/dev/null || \
-            kubectl patch svc argocd-server -n "$ARGOCD_NAMESPACE" -p "{\"spec\":{\"type\":\"NodePort\",\"ports\":[{\"port\":443,\"targetPort\":8080,\"nodePort\":$ARGOCD_SERVER_NODEPORT}]}}"
+        if [ -f "$FALLBACK_SVC" ]; then
+            echo -e "${YELLOW}Applying argocd-server NodePort (HTTPS → $ARGOCD_SERVER_NODEPORT)...${NC}"
+            sed "s/nodePort: 30080/nodePort: $ARGOCD_SERVER_NODEPORT/" "$FALLBACK_SVC" | kubectl apply -f -
+            echo -e "${GREEN}✅ ArgoCD UI: https://<MASTER_IP>:$ARGOCD_SERVER_NODEPORT (self-signed cert)${NC}"
+        else
+            SVC_TYPE=$(kubectl get svc argocd-server -n "$ARGOCD_NAMESPACE" -o jsonpath='{.spec.type}')
+            if [ "$SVC_TYPE" != "NodePort" ]; then
+                echo -e "${YELLOW}Patching argocd-server service to NodePort ($ARGOCD_SERVER_NODEPORT)...${NC}"
+                kubectl patch svc argocd-server -n "$ARGOCD_NAMESPACE" -p "{\"spec\":{\"type\":\"NodePort\",\"ports\":[{\"port\":443,\"targetPort\":8080,\"nodePort\":$ARGOCD_SERVER_NODEPORT}]}}"
+            fi
+            echo -e "${GREEN}✅ ArgoCD server exposed on NodePort $ARGOCD_SERVER_NODEPORT${NC}"
         fi
-        echo -e "${GREEN}✅ ArgoCD server exposed on NodePort $ARGOCD_SERVER_NODEPORT${NC}"
     else
         echo -e "${YELLOW}⚠️  argocd-server service not found. Apply manually: kubectl apply -f scripts/argocd-server-service.yaml${NC}"
     fi

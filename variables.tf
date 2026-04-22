@@ -31,10 +31,22 @@ variable "worker_count" {
   default     = 0
 }
 
+variable "worker_instance_type" {
+  description = "EC2 instance type for worker nodes (defaults to instance_type if not set)"
+  type        = string
+  default     = ""
+}
+
 variable "volume_size" {
-  description = "Size of the root volume in GB"
+  description = "Size of the root volume in GB (master node)"
   type        = number
   default     = 20
+}
+
+variable "worker_volume_size" {
+  description = "Root volume size in GB for worker nodes; set to 0 to use volume_size for workers as well"
+  type        = number
+  default     = 0
 }
 
 variable "create_key_pair" {
