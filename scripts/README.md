@@ -1,6 +1,6 @@
 # Scripts Directory
 
-This directory contains utility scripts for building, deploying, and managing the Kubernetes project.
+This directory contains infrastructure scripts for bootstrapping and operating the Kubernetes cluster (kubeadm) and Argo CD.
 
 ## Notes
 

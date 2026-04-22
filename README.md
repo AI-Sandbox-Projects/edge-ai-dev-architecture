@@ -117,11 +117,18 @@ After `terraform apply`, you'll see:
 
 ## Connecting from another developer machine
 
-If you're on a **different machine** (new laptop, teammate, CI) and need to use `kubectl` or Helm against this cluster, see **[CONNECT-FROM-ANOTHER-MACHINE.md](CONNECT-FROM-ANOTHER-MACHINE.md)**. It covers prerequisites, SSH tunnel setup, kubeconfig, and both script-based and manual steps.
+If you're on a **different machine** (new laptop, teammate, CI) and need to use `kubectl` or Helm against this cluster:
+
+- Copy the SSH key used for this cluster to `~/.ssh/k8s-cluster-key.pem`
+- Install `kubectl` (and optionally `helm`)
+- Run `./connect-k8s.sh --refresh` from this repo to:
+  - copy kubeconfig from the master
+  - rewrite it to use `https://127.0.0.1:6443`
+  - start an SSH tunnel (`localhost:6443 -> <master>:6443`)
 
 ## ArgoCD (GitOps)
 
-To install ArgoCD on this cluster, see **[README-ARGOCD.md](README-ARGOCD.md)**. Use `./scripts/install-argocd.sh` (with cluster access and tunnel running).
+To install ArgoCD on this cluster, use `./scripts/install-argocd.sh` (with cluster access and tunnel running).
 
 ## Cleanup
 

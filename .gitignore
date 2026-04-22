@@ -104,6 +104,10 @@ terraform.log
 terraform.*.log
 .terraform.log
 
+# Terraform plan artifacts
+tfplan
+*.tfplan
+
 # Terraform keys and tokens
 *.tfkey
 *.tf_token
@@ -159,6 +163,8 @@ Unusual-Login-Detection/
 edge-ai-dev/
 edge-ai-dev-ml/
 
+# Documentation
 *.md
 !README.md
+!scripts/README.md
 
