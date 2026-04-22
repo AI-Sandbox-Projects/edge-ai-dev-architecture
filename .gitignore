@@ -165,5 +165,6 @@ edge-ai-dev-ml/
 
 # Documentation
 *.md
+!README.md
 !docs/**/*.md
 
